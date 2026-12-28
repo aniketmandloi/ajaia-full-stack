@@ -144,4 +144,32 @@ describe("Autosave", () => {
     expect(autosave.getStatus()).toMatchObject({ state });
     expect(autosave.hasUnsavedChanges()).toBe(true);
   });
+
+  it("finishes only when edits made during a save are saved too", async () => {
+    const { calls, save } = controlledSave();
+    const autosave = new Autosave(1, save);
+    autosave.change(doc("a"));
+    const finished = vi.fn();
+    void autosave.finish().then(finished);
+    expect(calls).toHaveLength(1);
+
+    autosave.change(doc("ab"));
+    await calls[0].resolve();
+    expect(finished).not.toHaveBeenCalled();
+    await pause();
+    await calls[1].resolve();
+    expect(calls[1].content).toEqual(doc("ab"));
+    expect(finished).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("reports edits that could not be saved when finishing", async () => {
+    const { calls, save } = controlledSave();
+    const autosave = new Autosave(1, save);
+    await expect(autosave.finish()).resolves.toBe(true);
+
+    autosave.change(doc("a"));
+    const finished = autosave.finish();
+    await calls[0].reject(new ApiError("network_error", "Offline."));
+    await expect(finished).resolves.toBe(false);
+  });
 });
