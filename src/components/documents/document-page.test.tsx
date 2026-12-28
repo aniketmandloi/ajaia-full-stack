@@ -3,6 +3,7 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
+  exportDocument,
   getDocument,
   renameDocument,
   saveContent,
@@ -13,6 +14,7 @@ import { DocumentPage } from "./document-page";
 
 vi.mock("@/client/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/client/api")>()),
+  exportDocument: vi.fn(),
   getDocument: vi.fn(),
   renameDocument: vi.fn(),
   saveContent: vi.fn(),
@@ -68,6 +70,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 
@@ -147,7 +150,9 @@ describe("DocumentPage", () => {
     vi.mocked(getDocument).mockResolvedValue({ ...document, access: "viewer" });
     await open();
     expect(container.querySelector("h1")?.textContent).toBe("Roadmap");
-    expect(container.querySelector("input, select, button")).toBeNull();
+    expect(container.querySelector("input, select")).toBeNull();
+    expect(container.querySelectorAll("button")).toHaveLength(1);
+    expect(getButton(container, "Download as Markdown").disabled).toBe(false);
     expect(container.textContent).toContain("Shared by Alice");
     expect(container.textContent).toContain("View only");
   });
@@ -178,6 +183,65 @@ describe("DocumentPage", () => {
     expect(container.textContent).toContain("You can only view this document.");
     expect(container.querySelector(".document-content ul")).not.toBeNull();
     expect(container.querySelector("select")).toBeNull();
+  });
+
+  describe("download", () => {
+    const downloaded = vi.fn();
+    const download = () => click("Download as Markdown");
+
+    beforeEach(() => {
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+        function (this: HTMLAnchorElement) {
+          downloaded(this.download);
+        },
+      );
+      vi.mocked(exportDocument).mockResolvedValue(new File([""], "Roadmap.md"));
+    });
+
+    it("waits for pending edits and a rename", async () => {
+      const rename = Promise.withResolvers<DocumentDetail>();
+      const save = Promise.withResolvers<DocumentDetail>();
+      vi.mocked(renameDocument).mockReturnValue(rename.promise);
+      vi.mocked(saveContent).mockReturnValue(save.promise);
+      await open();
+      await click("Bulleted list");
+      await typeTitle("Plan", "Enter");
+      await download();
+      await act(async () => rename.resolve(document));
+      expect(saveContent).toHaveBeenCalledOnce();
+      expect(exportDocument).not.toHaveBeenCalled();
+
+      await act(async () => save.resolve({ ...document, version: 5 }));
+      expect(exportDocument).toHaveBeenCalledExactlyOnceWith("10");
+      expect(downloaded).toHaveBeenCalledExactlyOnceWith("Roadmap.md");
+    });
+
+    it("does not download an old version when saving fails", async () => {
+      vi.mocked(saveContent).mockRejectedValue(
+        new ApiError("network_error", "Offline."),
+      );
+      await open();
+      await click("Bulleted list");
+      await download();
+      expect(container.textContent).toContain(
+        "Not downloaded, because your latest changes are not saved.",
+      );
+      expect(exportDocument).not.toHaveBeenCalled();
+    });
+
+    it("explains a failed download and can try again", async () => {
+      vi.mocked(exportDocument).mockRejectedValueOnce(
+        new ApiError("network_error", "Offline."),
+      );
+      await open();
+      await download();
+      expect(container.textContent).toContain(
+        "Could not download the document. Offline.",
+      );
+      await download();
+      expect(container.textContent).not.toContain("Could not download");
+      expect(downloaded).toHaveBeenCalledOnce();
+    });
   });
 
   it("explains a document that is missing or not shared", async () => {
