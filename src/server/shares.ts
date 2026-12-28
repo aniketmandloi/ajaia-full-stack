@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import type { Role } from "@/shared/contract";
 import { db } from "./db";
@@ -32,4 +32,11 @@ export async function grant(documentId: string, ownerId: string, userId: string,
   await db().insert(shares).values({ documentId, userId, role })
     .onConflictDoUpdate({ target: [shares.documentId, shares.userId], set: { role } });
   return { user, role };
+}
+
+export async function revoke(documentId: string, userId: string) {
+  await db().delete(shares).where(and(
+    eq(shares.documentId, documentId),
+    eq(shares.userId, userId),
+  ));
 }

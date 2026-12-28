@@ -2,9 +2,10 @@ import { expect, test } from "vitest";
 import { alice, bob, carol } from "@/server/db/seed";
 import { login, request } from "@/server/testing";
 import { errorResponseSchema, shareResponseSchema, sharesResponseSchema } from "@/shared/contract";
-import { POST } from "../../route";
+import { GET as open, PATCH } from "../route";
+import { GET as list, POST } from "../../route";
 import { GET } from "./route";
-import { PUT } from "./[userId]/route";
+import { DELETE, PUT } from "./[userId]/route";
 
 async function setup() {
   const owner = await login(alice);
@@ -42,4 +43,32 @@ test("rejects the owner, unknown users and invalid roles", async () => {
     expect(response.status).toBe(400);
     expect(errorResponseSchema.parse(await response.json()).error.code).toBe("validation_failed");
   }
+});
+
+test("Bob gains read access, then write access, then loses both", async () => {
+  const { owner, guest, document, context, target, put } = await setup();
+  const read = () => open(request("GET", guest), context);
+  const save = () => PATCH(request("PATCH", guest, {
+    content: document.content,
+    version: document.version,
+  }), context);
+  const remove = (cookie: string) => DELETE(request("DELETE", cookie), target(bob));
+  const shared = async () => (await (await list(request("GET", guest))).json()).shared;
+
+  expect((await read()).status).toBe(404);
+  expect((await remove(guest)).status).toBe(404);
+  await put(owner, bob, "viewer");
+  expect((await read()).status).toBe(200);
+  expect(await shared()).toContainEqual(expect.objectContaining({ id: document.id, access: "viewer" }));
+  expect((await save()).status).toBe(403);
+  expect((await remove(guest)).status).toBe(403);
+
+  await put(owner, bob, "editor");
+  expect((await save()).status).toBe(200);
+  expect((await remove(guest)).status).toBe(403);
+  expect((await remove(owner)).status).toBe(204);
+  expect((await remove(owner)).status).toBe(204);
+  expect((await read()).status).toBe(404);
+  expect((await save()).status).toBe(404);
+  expect(await shared()).not.toContainEqual(expect.objectContaining({ id: document.id }));
 });
