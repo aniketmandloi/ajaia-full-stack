@@ -1,19 +1,154 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-desk: #e6eaec;
+  --color-page: #ffffff;
+  --color-ink: #17212b;
+  --color-muted: #55636e;
+  --color-rule: #c9d2d7;
+  /* Non-photo blue: the pencil layout artists used because it never printed. */
+  --color-guide: #8ccfe4;
+  --color-accent: #0b5c7a;
+  --color-accent-soft: #dcecf2;
+  --color-alert: #a3341f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-document: var(--font-literata), ui-serif, Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-desk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Corner marks around the page, drawn just outside its edge. */
+@utility crop-marks {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1.25rem;
+    pointer-events: none;
+    --mark: linear-gradient(var(--color-guide) 0 0);
+    background:
+      var(--mark) 1.25rem 0 / 1px 0.875rem,
+      var(--mark) 0 1.25rem / 0.875rem 1px,
+      var(--mark) calc(100% - 1.25rem) 0 / 1px 0.875rem,
+      var(--mark) 100% 1.25rem / 0.875rem 1px,
+      var(--mark) 1.25rem 100% / 1px 0.875rem,
+      var(--mark) 0 calc(100% - 1.25rem) / 0.875rem 1px,
+      var(--mark) calc(100% - 1.25rem) 100% / 1px 0.875rem,
+      var(--mark) 100% calc(100% - 1.25rem) / 0.875rem 1px;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Document content. Its markup comes from Tiptap, so it is styled by element. */
+.document-content {
+  font-family: var(--font-document);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  > * + * {
+    margin-top: 0.85em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+  }
+
+  > :is(h1, h2, h3):not(:first-child) {
+    margin-top: 1.5em;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.6em;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  ul ul {
+    list-style: circle;
+  }
+
+  ol ol {
+    list-style: lower-alpha;
+  }
+
+  li::marker {
+    color: var(--color-muted);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  blockquote {
+    border-left: 2px solid var(--color-guide);
+    padding-left: 1em;
+    color: var(--color-muted);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 0.875rem 1rem;
+    background: var(--color-desk);
+    line-height: 1.5;
+  }
+
+  hr {
+    border-color: var(--color-rule);
+    margin-block: 2em;
+  }
+
+  .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted);
+    pointer-events: none;
+  }
 }
