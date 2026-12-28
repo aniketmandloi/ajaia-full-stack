@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getSession, getUsers, importDocument } from "./api";
+import { exportDocument, getSession, getUsers, importDocument } from "./api";
 
 const fetchMock = vi.fn<typeof fetch>();
 const assign = vi.fn();
@@ -40,6 +40,21 @@ describe("api", () => {
     });
     // The browser has to set it, because it includes the part boundary.
     expect(init!.headers).toBeUndefined();
+  });
+
+  it("names an exported file as the server says", async () => {
+    const name = "Plan (50%) 計画.md";
+    fetchMock.mockResolvedValue(
+      new Response("# Plan", {
+        headers: {
+          "Content-Disposition": `attachment; filename="document.md"; filename*=UTF-8''${encodeURIComponent(name)}`,
+        },
+      }),
+    );
+    const file = await exportDocument("10");
+    expect(fetchMock.mock.lastCall![0]).toBe("/api/documents/10/export");
+    expect(file.name).toBe(name);
+    await expect(file.text()).resolves.toBe("# Plan");
   });
 
   it("throws the server's code and message", async () => {
