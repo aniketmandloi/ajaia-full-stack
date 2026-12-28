@@ -1,6 +1,6 @@
 # Ajaia Docs
 
-A lightweight collaborative document editor, built with Next.js, Tiptap and Postgres. Write and format documents, import files, and share them with view or edit access.
+A lightweight collaborative document editor, built with Next.js, Tiptap and Postgres. Write and format documents, import files, share them with view or edit access, and download them as Markdown.
 
 **Live:** https://ajaia-full-stack.vercel.app
 
@@ -25,6 +25,8 @@ On the live site, "Welcome to Ajaia Docs" belongs to Alice. Bob can edit it and 
 - Files can be up to 2 MB.
 - Headings, lists, bold, italic and underline are kept.
 - Images are left out and tables become plain text.
+
+The [`sample-files`](sample-files) folder has one file of each type to try.
 
 ## Run locally
 
