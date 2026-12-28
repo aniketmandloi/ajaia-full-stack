@@ -95,6 +95,39 @@ body {
   outline-offset: 2px;
 }
 
+/* Opens and closes a native dialog smoothly, including its backdrop. */
+@utility dialog-motion {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 260ms ease-out,
+    transform 360ms var(--ease-settle),
+    overlay 360ms allow-discrete,
+    display 360ms allow-discrete;
+
+  &::backdrop {
+    opacity: 0;
+    transition: inherit;
+  }
+
+  &[open],
+  &[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

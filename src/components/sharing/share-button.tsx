@@ -13,14 +13,14 @@ export function ShareButton({
   owner: User;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [timesOpened, setTimesOpened] = useState(0);
 
   return (
     <>
       <Button
         variant="primary"
         onClick={() => {
-          setOpen(true);
+          setTimesOpened((times) => times + 1);
           dialog.current?.showModal();
         }}
       >
@@ -29,11 +29,13 @@ export function ShareButton({
       <dialog
         ref={dialog}
         aria-label="Share document"
-        onClose={() => setOpen(false)}
-        className="paper m-auto w-[calc(100%-2rem)] max-w-lg p-6 shadow-lifted backdrop:bg-mat/75 sm:p-9"
+        className="paper dialog-motion m-auto w-[calc(100%-2rem)] max-w-lg p-6 shadow-lifted backdrop:bg-mat/75 sm:p-9"
       >
-        {/* Mounted only while open, so it always loads current data. */}
-        {open && <SharePanel documentId={documentId} owner={owner} />}
+        {/* A new panel each time, so it always loads current data. The old one
+            stays until then, because the dialog is still visible as it closes. */}
+        {timesOpened > 0 && (
+          <SharePanel key={timesOpened} documentId={documentId} owner={owner} />
+        )}
         <div className="mt-8 flex justify-end">
           <Button onClick={() => dialog.current?.close()}>Done</Button>
         </div>
