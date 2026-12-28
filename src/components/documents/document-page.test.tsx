@@ -198,20 +198,20 @@ describe("DocumentPage", () => {
       vi.mocked(exportDocument).mockResolvedValue(new File([""], "Roadmap.md"));
     });
 
-    it("waits for pending edits and a rename", async () => {
+    it.each(["rename", "save"])("waits when the %s is last", async (last) => {
       const rename = Promise.withResolvers<DocumentDetail>();
       const save = Promise.withResolvers<DocumentDetail>();
+      const finishRename = () => rename.resolve(document);
+      const finishSave = () => save.resolve({ ...document, version: 5 });
       vi.mocked(renameDocument).mockReturnValue(rename.promise);
       vi.mocked(saveContent).mockReturnValue(save.promise);
       await open();
       await click("Bulleted list");
       await typeTitle("Plan", "Enter");
       await download();
-      await act(async () => rename.resolve(document));
-      expect(saveContent).toHaveBeenCalledOnce();
+      await act(async () => (last === "rename" ? finishSave : finishRename)());
       expect(exportDocument).not.toHaveBeenCalled();
-
-      await act(async () => save.resolve({ ...document, version: 5 }));
+      await act(async () => (last === "rename" ? finishRename : finishSave)());
       expect(exportDocument).toHaveBeenCalledExactlyOnceWith("10");
       expect(downloaded).toHaveBeenCalledExactlyOnceWith("Roadmap.md");
     });

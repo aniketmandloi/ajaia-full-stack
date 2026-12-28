@@ -17,6 +17,7 @@ To review sharing, open "Welcome to Ajaia Docs" as each user: Alice owns it, Bob
 | `README.md` | Overview, supported files, local setup and checks |
 | `docs/architecture.md` | Architecture note, priorities and tradeoffs |
 | `docs/ai-workflow.md` | AI workflow note |
+| `sample-files/` | One `.docx`, `.md` and `.txt` file for trying the import |
 | `docs/screenshots/` | Document list, editor, share dialog, view-only page and phone layout |
 | `video-url.txt` | Link to the walkthrough video |
 | `SUBMISSION.md` | This file |
@@ -27,6 +28,7 @@ To review sharing, open "Welcome to Ajaia Docs" as each user: Alice owns it, Bob
 - Bold, italic, underline, three heading levels, bulleted and numbered lists, undo and redo
 - Import of `.txt`, `.md` and `.docx` files up to 2 MB as new documents
 - Sharing with view or edit access, changing a role and removing access
+- Download as Markdown, for everyone who can open the document
 - Separate lists of owned and shared documents
 - A warning, instead of a silent overwrite, when two people edit at the same time
 
@@ -36,11 +38,9 @@ To review sharing, open "Welcome to Ajaia Docs" as each user: Alice owns it, Bob
 - Two people cannot type together in real time: the second one to save has to load the latest version and add their changes again
 - Documents cannot be deleted
 - Imports leave out images and turn tables into plain text
-- Export to Markdown was planned as an extra and is not included
 
 ## Next, with another 2-4 hours
 
 1. Delete documents, with a way to undo it
-2. Export to Markdown
-3. Show who else has the document open, to avoid conflicts before they happen
-4. Automated browser tests of the main flow
+2. Show who else has the document open, to avoid conflicts before they happen
+3. Automated browser tests of the main flow
