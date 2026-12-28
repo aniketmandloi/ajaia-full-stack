@@ -14,7 +14,7 @@ export function Loading({ label }: { label: string }) {
   }, []);
 
   return (
-    <p role="status" className="py-6 text-muted">
+    <p role="status" className="animate-appear py-6 [animation-delay:400ms] text-muted">
       {label}
       {slow && " The first request after a quiet period takes a few seconds."}
     </p>

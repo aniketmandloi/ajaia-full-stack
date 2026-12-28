@@ -9,6 +9,8 @@ React + Tiptap  -- HTTP -->  src/app/api  -->  src/server  -->  Postgres
          src/shared (API contract, editor extensions)
 ```
 
+The document list shows each document in miniature. A miniature loads its document through the normal API, and only once it is in view, so access rules are the same and long lists stay light.
+
 | Path | Contents |
 |---|---|
 | `src/app`, `src/components`, `src/client` | Pages, interface, API client and autosave |

@@ -70,7 +70,7 @@ export function DocumentActions() {
           {busy === "creating" ? "Creating document" : "New document"}
         </Button>
       </div>
-      <p id={limitsId} className="max-w-prose text-sm text-muted">
+      <p id={limitsId} className="max-w-prose text-sm text-balance text-muted sm:text-right">
         {IMPORT_LIMITS}
       </p>
       {error && (

@@ -14,7 +14,7 @@ export function RoleSelect({
     <select
       value={value}
       onChange={(event) => onChange(roleSchema.parse(event.target.value))}
-      className="h-10 rounded-sm border border-rule bg-page px-2 text-sm"
+      className="h-10 rounded-md border border-rule bg-transparent px-2 text-sm transition-colors duration-200 hover:border-accent"
       {...props}
     >
       {roleSchema.options.map((role) => (

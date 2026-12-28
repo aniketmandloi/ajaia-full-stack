@@ -1,14 +1,16 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, listDocuments } from "@/client/api";
+import { ApiError, getDocument, listDocuments } from "@/client/api";
+import { clearOpening, getOpening } from "@/client/opening-document";
 import { getButton, render } from "@/components/test-render";
-import type { DocumentSummary } from "@/shared/contract";
+import type { DocumentSummary, TiptapDoc } from "@/shared/contract";
 import { DocumentLists } from "./document-lists";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/client/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/client/api")>()),
+  getDocument: vi.fn(),
   listDocuments: vi.fn(),
 }));
 
@@ -68,5 +70,45 @@ describe("DocumentLists", () => {
 
     await act(async () => getButton(container, "Try again").click());
     expect(section(container, "My documents")).toContain("No documents yet");
+  });
+
+  it("shows what is on a sheet once it is in view, and hands it to the page", async () => {
+    let scrollIntoView = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(
+          readonly notify: (entries: { isIntersecting: boolean }[]) => void,
+        ) {}
+        observe(target: Element) {
+          // Links observe themselves too, to load their page early.
+          if (!target.matches(".document-content")) return;
+          scrollIntoView = () => this.notify([{ isIntersecting: true }]);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const content: TiptapDoc = {
+      type: "doc",
+      content: [
+        { type: "paragraph", content: [{ type: "text", text: "First goal" }] },
+      ],
+    };
+    vi.mocked(listDocuments).mockResolvedValue({ owned: [summary], shared: [] });
+    vi.mocked(getDocument).mockResolvedValue({ ...summary, version: 1, content });
+    const container = await render(<DocumentLists />);
+    expect(getDocument).not.toHaveBeenCalled();
+
+    await act(async () => scrollIntoView());
+    await vi.waitFor(() =>
+      expect(section(container, "My documents")).toContain("First goal"),
+    );
+    const link = container.querySelector("li a")!;
+    link.addEventListener("click", (event) => event.preventDefault());
+    await act(async () => (link as HTMLElement).click());
+    expect(getOpening("10")).toEqual(content);
+    clearOpening();
+    vi.unstubAllGlobals();
   });
 });

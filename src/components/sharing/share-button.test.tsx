@@ -167,9 +167,10 @@ describe("ShareButton", () => {
 
   it("loads current data each time it opens", async () => {
     await openDialog();
+    expect(select("Access for Bob")!.value).toBe("viewer");
     await click("Done");
-    expect(container.querySelector("ul")).toBeNull();
+    vi.mocked(getShares).mockResolvedValue([{ user: bob, role: "editor" }]);
     await click("Share");
-    expect(getShares).toHaveBeenCalledTimes(2);
+    expect(select("Access for Bob")!.value).toBe("editor");
   });
 });

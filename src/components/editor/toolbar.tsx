@@ -44,14 +44,14 @@ export function Toolbar({ editor }: { editor: Editor }) {
     <div
       role="group"
       aria-label="Formatting"
-      className="flex flex-wrap items-center gap-x-1 gap-y-0.5 bg-page px-2 py-1.5"
+      className="paper flex animate-appear flex-wrap items-center gap-0.5 rounded-lg p-1 shadow-sheet"
     >
       <select
         aria-label="Text style"
         title={`Text style (headings: ${formatShortcut("Mod-Alt-1")} to ${formatShortcut("3")})`}
         value={state.headingLevel}
         onChange={(event) => setTextStyle(Number(event.target.value))}
-        className="h-9 rounded-sm bg-transparent px-2 text-sm hover:bg-desk"
+        className="h-8 rounded-md bg-transparent px-2 text-sm font-medium transition-colors duration-200 hover:bg-hover sm:h-9"
       >
         <option value={0}>Body text</option>
         {HEADING_LEVELS.map((level) => (
@@ -156,7 +156,7 @@ function ToolbarButton({
       // Pressing a button would otherwise move focus and drop the selection.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className="grid size-9 place-items-center rounded-sm hover:bg-desk disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+      className="grid size-8 place-items-center rounded-md transition duration-200 hover:bg-hover active:scale-95 disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-blade sm:size-9"
     >
       {children}
     </button>
@@ -164,7 +164,7 @@ function ToolbarButton({
 }
 
 function Divider() {
-  return <span aria-hidden className="mx-1 h-5 w-px bg-rule" />;
+  return <span aria-hidden className="mx-1 h-5 w-px bg-rule max-sm:hidden" />;
 }
 
 function Icon({ children }: { children: ReactNode }) {
