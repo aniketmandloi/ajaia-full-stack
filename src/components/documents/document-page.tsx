@@ -6,6 +6,7 @@ import { getDocument, renameDocument, saveContent } from "@/client/api";
 import { Autosave } from "@/client/autosave";
 import { useResource } from "@/client/use-resource";
 import { DocumentEditor } from "@/components/editor/document-editor";
+import { ShareButton } from "@/components/sharing/share-button";
 import { Badge } from "@/components/ui/badge";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { DocumentDetail } from "@/shared/contract";
@@ -107,6 +108,9 @@ function LoadedDocument({
           )}
         </div>
         {canEdit && <SaveStatusLabel status={status} />}
+        {initial.access === "owner" && (
+          <ShareButton documentId={id} owner={initial.owner} />
+        )}
       </div>
       <DocumentEditor
         content={initial.content}

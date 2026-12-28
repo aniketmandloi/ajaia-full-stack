@@ -160,6 +160,12 @@ describe("DocumentPage", () => {
     expect(() => getButton(container, "Share")).toThrow();
   });
 
+  it("lets the owner share", async () => {
+    await open();
+    expect(getButton(container, "Share")).toBeTruthy();
+    expect(container.textContent).not.toContain("Shared by");
+  });
+
   it("stops editing when access is lost while the document is open", async () => {
     vi.mocked(getDocument).mockResolvedValue({ ...document, access: "editor" });
     vi.mocked(saveContent).mockRejectedValue(
