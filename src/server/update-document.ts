@@ -1,30 +1,16 @@
-import { getSchema } from "@tiptap/core";
 import { and, eq, exists, sql } from "drizzle-orm";
-import { MAX_CONTENT_BYTES, type TiptapDoc, type UpdateDocumentRequest } from "@/shared/contract";
-import { editorExtensions } from "@/shared/editor-extensions";
+import type { UpdateDocumentRequest } from "@/shared/contract";
+import { validateContent } from "./content";
 import { db } from "./db";
 import { documents, shares } from "./db/schema";
 import { requireDocument } from "./documents";
 import { ApiError } from "./http";
 
-const schema = getSchema(editorExtensions);
-
-function validate(content: TiptapDoc) {
-  if (Buffer.byteLength(JSON.stringify(content)) > MAX_CONTENT_BYTES) {
-    throw new ApiError("file_too_large", "Document content is too large.");
-  }
-  try {
-    schema.nodeFromJSON(content).check();
-  } catch {
-    throw new ApiError("validation_failed", "Invalid document content.");
-  }
-}
-
 export async function updateDocument(userId: string, id: string, change: UpdateDocumentRequest) {
   const { owner, access } = await requireDocument(userId, id);
   const forbidden = new ApiError("forbidden", "You cannot edit this document.");
   if (access === "viewer") throw forbidden;
-  if ("content" in change) validate(change.content);
+  if ("content" in change) validateContent(change.content, "save");
 
   // A share can be revoked between the access check and the write.
   const canEdit = access === "owner" ? eq(documents.ownerId, userId) : exists(
