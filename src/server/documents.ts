@@ -1,5 +1,5 @@
 import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
-import type { Access, DocumentListResponse, User } from "@/shared/contract";
+import type { Access, DocumentListResponse, TiptapDoc, User } from "@/shared/contract";
 import { db } from "./db";
 import { documents, shares, users } from "./db/schema";
 import { ApiError } from "./http";
@@ -52,11 +52,15 @@ export async function requireDocument(userId: string, id: string) {
   return document;
 }
 
-export async function createDocument(owner: User, title: string) {
+export async function createDocument(
+  owner: User,
+  title: string,
+  content: TiptapDoc = { type: "doc", content: [{ type: "paragraph" }] },
+) {
   const [document] = await db().insert(documents).values({
     ownerId: owner.id,
     title,
-    content: { type: "doc", content: [{ type: "paragraph" }] },
+    content,
   }).returning({
     id: documents.id,
     title: documents.title,
