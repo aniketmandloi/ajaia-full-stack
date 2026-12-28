@@ -30,7 +30,7 @@ export function ShareButton({
         ref={dialog}
         aria-label="Share document"
         onClose={() => setOpen(false)}
-        className="m-auto w-[calc(100%-2rem)] max-w-lg bg-page p-6 text-ink backdrop:bg-ink/50 sm:p-8"
+        className="paper m-auto w-[calc(100%-2rem)] max-w-lg p-6 shadow-lifted backdrop:bg-mat/75 sm:p-9"
       >
         {/* Mounted only while open, so it always loads current data. */}
         {open && <SharePanel documentId={documentId} owner={owner} />}

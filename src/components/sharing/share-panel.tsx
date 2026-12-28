@@ -10,6 +10,7 @@ import {
 } from "@/client/api";
 import { useResource } from "@/client/use-resource";
 import { Button } from "@/components/ui/button";
+import { PersonMark } from "@/components/ui/person-mark";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { Role, Share, User } from "@/shared/contract";
 import { RoleSelect } from "./role-select";
@@ -95,7 +96,7 @@ function LoadedSharePanel({
       <h2
         ref={heading}
         tabIndex={-1}
-        className="font-document text-2xl font-semibold"
+        className="font-document text-3xl font-semibold"
       >
         Share document
       </h2>
@@ -168,7 +169,7 @@ function AddPerson({
         aria-label="Person"
         value={selected.id}
         onChange={(event) => setUserId(event.target.value)}
-        className="h-10 min-w-0 flex-1 rounded-sm border border-rule bg-page px-2 text-sm"
+        className="h-10 min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2 text-sm transition-colors duration-200 hover:border-accent"
       >
         {candidates.map((user) => (
           <option key={user.id} value={user.id}>
@@ -192,10 +193,13 @@ function PersonRow({
   children: ReactNode;
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0">
-        <p className="truncate font-medium">{user.name}</p>
-        <p className="truncate text-sm text-muted">{user.email}</p>
+    <li className="flex animate-appear flex-wrap items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <PersonMark user={user} className="size-9" />
+        <div className="min-w-0">
+          <p className="truncate font-medium">{user.name}</p>
+          <p className="truncate text-sm text-muted">{user.email}</p>
+        </div>
       </div>
       <div className="flex items-center gap-2">{children}</div>
     </li>

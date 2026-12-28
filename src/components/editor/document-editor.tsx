@@ -3,6 +3,7 @@
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useEffect } from "react";
+import { FULL_PAGE, PageSheet } from "@/components/documents/page-sheet";
 import type { TiptapDoc } from "@/shared/contract";
 import { editorExtensions } from "@/shared/editor-extensions";
 import { Toolbar } from "./toolbar";
@@ -45,17 +46,14 @@ export function DocumentEditor({
   }, [editor, editable]);
 
   return (
-    <div>
-      {editable && (
-        <div className="sticky top-0 z-10 min-h-12 border-b border-rule bg-page">
-          {editor && <Toolbar editor={editor} />}
-        </div>
-      )}
-      <div className="mx-auto max-w-3xl sm:px-8 sm:py-12">
-        <div className="min-h-[60vh] bg-page px-5 py-8 sm:crop-marks sm:px-16 sm:py-16">
-          <EditorContent editor={editor} />
-        </div>
+    <div className="px-3 sm:px-8">
+      {/* Keeps its place without the toolbar, so that the sheet never jumps. */}
+      <div className="sticky top-3 z-10 mx-auto min-h-11 w-fit">
+        {editable && editor && <Toolbar editor={editor} />}
       </div>
+      <PageSheet className={FULL_PAGE}>
+        <EditorContent editor={editor} />
+      </PageSheet>
     </div>
   );
 }

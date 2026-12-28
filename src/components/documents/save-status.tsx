@@ -13,9 +13,34 @@ const LABELS: Record<SaveStatus["state"], string> = {
 export function SaveStatusLabel({ status }: { status: SaveStatus }) {
   const ok = status.state === "saved" || status.state === "saving";
   return (
-    <span className={`shrink-0 text-sm ${ok ? "text-muted" : "text-alert"}`}>
+    <span
+      className={`flex shrink-0 items-center gap-1.5 text-sm transition-colors duration-300 ${ok ? "text-muted" : "text-alert"}`}
+    >
+      {ok && <SaveMark saving={status.state === "saving"} />}
       {LABELS[status.state]}
     </span>
+  );
+}
+
+/** A line being written, which becomes a tick. */
+function SaveMark({ saving }: { saving: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      className="size-4 fill-none stroke-current stroke-2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        // Another path, not a change of this one, so that it is drawn anew.
+        key={String(saving)}
+        d={saving ? "M2.5 9c2-4 3 3 5 0s3 3 6-1" : "m3 8.5 3.5 3.5L13 4.5"}
+        pathLength={1}
+        strokeDasharray={1}
+        className={saving ? "animate-write" : "animate-draw"}
+      />
+    </svg>
   );
 }
 
@@ -65,9 +90,9 @@ function Notice({
   return (
     <div
       role="alert"
-      className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 border-t-2 border-alert bg-page px-5 py-4 sm:px-8"
+      className="sticky bottom-3 animate-appear z-10 mx-3 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-lg border-l-4 border-alert bg-ink px-5 py-4 shadow-lifted sm:mx-auto"
     >
-      <p className="max-w-prose">{children}</p>
+      <p className="flex-1 basis-60">{children}</p>
       {action}
     </div>
   );

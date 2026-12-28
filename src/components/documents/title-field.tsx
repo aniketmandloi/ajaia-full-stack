@@ -36,7 +36,7 @@ export function TitleField({
     }
   }
 
-  const className = "w-full truncate font-document text-2xl font-semibold";
+  const className = "w-full truncate font-document text-2xl font-semibold sm:text-3xl";
   if (!editable) return <h1 className={className}>{title}</h1>;
 
   return (
@@ -57,7 +57,7 @@ export function TitleField({
             event.currentTarget.blur();
           }
         }}
-        className={`${className} rounded-sm hover:bg-desk`}
+        className={`${className} -mx-2 rounded-md px-2 transition-colors duration-200 hover:bg-hover`}
       />
       {error && (
         <p role="alert" className="mt-1 text-sm text-alert">

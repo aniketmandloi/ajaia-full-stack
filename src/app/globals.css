@@ -1,16 +1,53 @@
 @import "tailwindcss";
 
+/*
+ * The app is a cutting mat with sheets of paper on it. The colors below are for
+ * the mat; the `paper` utility swaps the same names for use on a sheet.
+ */
 @theme {
-  --color-desk: #e6eaec;
-  --color-page: #ffffff;
-  --color-ink: #17212b;
-  --color-muted: #55636e;
-  --color-rule: #c9d2d7;
-  /* Non-photo blue: the pencil layout artists used because it never printed. */
-  --color-guide: #8ccfe4;
-  --color-accent: #0b5c7a;
-  --color-accent-soft: #dcecf2;
-  --color-alert: #a3341f;
+  --color-mat: #1b4a43;
+  --color-mat-line: #ffdf70;
+  --color-sheet: #ffffff;
+  --color-ink: #15231f;
+  --color-blade: #ffcf33;
+  --color-blade-light: #ffde70;
+
+  --color-fg: #f3faf7;
+  --color-muted: #b7cfc8;
+  --color-rule: rgb(255 255 255 / 0.24);
+  --color-hover: rgb(255 255 255 / 0.1);
+  --color-accent: #ffcf33;
+  --color-alert: #ffb8ab;
+
+  /* Slows down into place and never overshoots. */
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-lay-down: lay-down 560ms var(--ease-settle) calc(var(--order, 0) * 65ms) backwards;
+  --animate-appear: appear 320ms var(--ease-settle) backwards;
+  --animate-draw: draw 420ms var(--ease-settle) backwards;
+  --animate-write: draw 1100ms ease-in-out infinite alternate;
+
+  /* A sheet put on the mat from slightly above. */
+  @keyframes lay-down {
+    from {
+      opacity: 0;
+      transform: translateY(-1.25rem) scale(1.035);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  /* For paths with pathLength={1}. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  --shadow-sheet: 0 1px 1px rgb(6 24 20 / 0.3), 0 6px 14px -4px rgb(6 24 20 / 0.4);
+  --shadow-lifted: 0 2px 2px rgb(6 24 20 / 0.2), 0 22px 34px -10px rgb(6 24 20 / 0.55);
 }
 
 @theme inline {
@@ -18,137 +55,159 @@
   --font-document: var(--font-literata), ui-serif, Georgia, serif;
 }
 
-body {
-  background: var(--color-desk);
+@utility paper {
+  background-color: var(--color-sheet);
   color: var(--color-ink);
+  --color-fg: var(--color-ink);
+  --color-muted: #55655f;
+  --color-rule: #d3dcd8;
+  --color-hover: #edf3f0;
+  --color-accent: #1b6156;
+  --color-alert: #b0281c;
+}
+
+body {
+  --fine: rgb(255 223 112 / 0.055);
+  --bold: rgb(255 223 112 / 0.12);
+  background-color: var(--color-mat);
+  background-image:
+    linear-gradient(var(--bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bold) 1px, transparent 1px),
+    linear-gradient(var(--fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fine) 1px, transparent 1px);
+  background-position: 50% 0;
+  background-size:
+    8rem 8rem,
+    8rem 8rem,
+    1.6rem 1.6rem,
+    1.6rem 1.6rem;
+  color: var(--color-fg);
   font-family: var(--font-sans);
 }
 
+::selection {
+  background: var(--color-blade-light);
+  color: var(--color-ink);
+}
+
 :focus-visible {
-  outline: 2px solid var(--focus-ring, var(--color-accent));
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Corner marks around the page, drawn just outside its edge. */
-@utility crop-marks {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1.25rem;
-    pointer-events: none;
-    --mark: linear-gradient(var(--color-guide) 0 0);
-    background:
-      var(--mark) 1.25rem 0 / 1px 0.875rem,
-      var(--mark) 0 1.25rem / 0.875rem 1px,
-      var(--mark) calc(100% - 1.25rem) 0 / 1px 0.875rem,
-      var(--mark) 100% 1.25rem / 0.875rem 1px,
-      var(--mark) 1.25rem 100% / 1px 0.875rem,
-      var(--mark) 0 calc(100% - 1.25rem) / 0.875rem 1px,
-      var(--mark) calc(100% - 1.25rem) 100% / 1px 0.875rem,
-      var(--mark) 100% calc(100% - 1.25rem) / 0.875rem 1px;
-    background-repeat: no-repeat;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
   }
 }
 
-/* Document content. Its markup comes from Tiptap, so it is styled by element. */
-.document-content {
-  font-family: var(--font-document);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+/* Document content. Its markup comes from Tiptap, so it is styled by element.
+   In a layer, so that a preview can set its own text size. */
+@layer components {
+  .document-content {
+    font-family: var(--font-document);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    caret-color: var(--color-accent);
 
-  &:focus-visible {
-    outline: none;
-  }
+    &:focus-visible {
+      outline: none;
+    }
 
-  > * + * {
-    margin-top: 0.85em;
-  }
+    > * + * {
+      margin-top: 0.85em;
+    }
 
-  h1,
-  h2,
-  h3 {
-    font-weight: 600;
-    line-height: 1.25;
-    text-wrap: balance;
-  }
+    h1,
+    h2,
+    h3 {
+      font-weight: 600;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
 
-  h1 {
-    font-size: 2rem;
-  }
+    h1 {
+      font-size: 1.9em;
+    }
 
-  h2 {
-    font-size: 1.5rem;
-  }
+    h2 {
+      font-size: 1.4em;
+    }
 
-  h3 {
-    font-size: 1.2rem;
-  }
+    h3 {
+      font-size: 1.13em;
+    }
 
-  > :is(h1, h2, h3):not(:first-child) {
-    margin-top: 1.5em;
-  }
+    > :is(h1, h2, h3):not(:first-child) {
+      margin-top: 1.5em;
+    }
 
-  ul,
-  ol {
-    padding-left: 1.6em;
-  }
+    ul,
+    ol {
+      padding-left: 1.6em;
+    }
 
-  ul {
-    list-style: disc;
-  }
+    ul {
+      list-style: disc;
+    }
 
-  ol {
-    list-style: decimal;
-  }
+    ol {
+      list-style: decimal;
+    }
 
-  ul ul {
-    list-style: circle;
-  }
+    ul ul {
+      list-style: circle;
+    }
 
-  ol ol {
-    list-style: lower-alpha;
-  }
+    ol ol {
+      list-style: lower-alpha;
+    }
 
-  li::marker {
-    color: var(--color-muted);
-  }
+    li::marker {
+      color: var(--color-muted);
+    }
 
-  a {
-    color: var(--color-accent);
-    text-decoration: underline;
-  }
+    a {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
 
-  blockquote {
-    border-left: 2px solid var(--color-guide);
-    padding-left: 1em;
-    color: var(--color-muted);
-  }
+    blockquote {
+      border-left: 0.15em solid var(--color-blade);
+      padding-left: 1em;
+      color: var(--color-muted);
+    }
 
-  code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-  }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
 
-  pre {
-    overflow-x: auto;
-    padding: 0.875rem 1rem;
-    background: var(--color-desk);
-    line-height: 1.5;
-  }
+    pre {
+      overflow-x: auto;
+      padding: 0.95em 1.1em;
+      background: var(--color-hover);
+      line-height: 1.5;
+    }
 
-  hr {
-    border-color: var(--color-rule);
-    margin-block: 2em;
-  }
+    hr {
+      border-color: var(--color-rule);
+      margin-block: 2em;
+    }
 
-  .is-editor-empty:first-child::before {
-    content: attr(data-placeholder);
-    float: left;
-    height: 0;
-    color: var(--color-muted);
-    pointer-events: none;
+    .is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      float: left;
+      height: 0;
+      color: var(--color-muted);
+      pointer-events: none;
+    }
   }
 }
