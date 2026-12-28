@@ -1,0 +1,162 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  ApiError,
+  getDocument,
+  renameDocument,
+  saveContent,
+} from "@/client/api";
+import { getButton, render } from "@/components/test-render";
+import type { DocumentDetail } from "@/shared/contract";
+import { DocumentPage } from "./document-page";
+
+vi.mock("@/client/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/client/api")>()),
+  getDocument: vi.fn(),
+  renameDocument: vi.fn(),
+  saveContent: vi.fn(),
+}));
+
+const document: DocumentDetail = {
+  id: "10",
+  title: "Roadmap",
+  owner: { id: "1", name: "Alice", email: "alice@example.com" },
+  access: "owner",
+  updatedAt: new Date(0).toISOString(),
+  version: 4,
+  content: {
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text: "Hi" }] }],
+  },
+};
+
+let container: HTMLElement;
+const open = async () => {
+  container = await render(<DocumentPage id="10" />);
+};
+const click = (name: string) =>
+  act(async () => getButton(container, name).click());
+
+function titleInput() {
+  return container.querySelector<HTMLInputElement>(
+    'input[aria-label="Document title"]',
+  )!;
+}
+
+async function typeTitle(value: string, key: "Enter" | "Escape") {
+  const input = titleInput();
+  await act(async () => {
+    input.focus();
+    // React ignores a plain assignment, because it tracks the value itself.
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  });
+}
+
+beforeEach(() => {
+  vi.mocked(getDocument).mockResolvedValue(document);
+  vi.mocked(renameDocument).mockResolvedValue(document);
+  vi.mocked(saveContent).mockResolvedValue({ ...document, version: 5 });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+describe("DocumentPage", () => {
+  it("saves an edit with the version it was loaded with", async () => {
+    await open();
+    vi.useFakeTimers();
+    await click("Bulleted list");
+    expect(container.textContent).toContain("Saving...");
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+
+    expect(saveContent).toHaveBeenCalledExactlyOnceWith(
+      "10",
+      expect.objectContaining({
+        content: [expect.objectContaining({ type: "bulletList" })],
+      }),
+      4,
+    );
+    expect(container.textContent).toContain("Saved");
+  });
+
+  it("saves a pending edit when leaving the page", async () => {
+    await open();
+    await click("Bulleted list");
+    expect(saveContent).not.toHaveBeenCalled();
+    await render(null);
+    expect(saveContent).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the text on a conflict and can load the latest version", async () => {
+    vi.mocked(saveContent).mockRejectedValue(
+      new ApiError("version_conflict", "Changed."),
+    );
+    await open();
+    vi.useFakeTimers();
+    await click("Bulleted list");
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(container.textContent).toContain("Someone else changed");
+    expect(container.querySelector(".document-content ul")).not.toBeNull();
+
+    vi.mocked(getDocument).mockResolvedValue({
+      ...document,
+      version: 5,
+      content: {
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "Theirs" }] },
+        ],
+      },
+    });
+    await click("Load latest");
+    expect(container.querySelector(".document-content")?.textContent).toBe(
+      "Theirs",
+    );
+    expect(container.textContent).not.toContain("Someone else changed");
+    expect(saveContent).toHaveBeenCalledOnce();
+  });
+
+  it("renames on Enter", async () => {
+    await open();
+    await typeTitle("  Plan ", "Enter");
+    expect(renameDocument).toHaveBeenCalledExactlyOnceWith("10", "Plan");
+    expect(titleInput().value).toBe("Plan");
+  });
+
+  it.each([
+    ["Escape", "Plan", "Escape"],
+    ["a blank title", "   ", "Enter"],
+  ] as const)("goes back to the old title on %s", async (_, value, key) => {
+    await open();
+    await typeTitle(value, key);
+    expect(renameDocument).not.toHaveBeenCalled();
+    expect(titleInput().value).toBe("Roadmap");
+  });
+
+  it("is read-only for a viewer", async () => {
+    vi.mocked(getDocument).mockResolvedValue({ ...document, access: "viewer" });
+    await open();
+    expect(container.querySelector("h1")?.textContent).toBe("Roadmap");
+    expect(container.querySelector("input, select, button")).toBeNull();
+  });
+
+  it("explains a document that is missing or not shared", async () => {
+    vi.mocked(getDocument).mockRejectedValue(
+      new ApiError("not_found", "Not found."),
+    );
+    await open();
+    expect(container.textContent).toContain(
+      "This document does not exist or you do not have access.",
+    );
+  });
+});

@@ -7,5 +7,12 @@ import StarterKit from "@tiptap/starter-kit";
  * rejected by another.
  */
 export const editorExtensions: Extensions = [
-  StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+  StarterKit.configure({
+    heading: { levels: [1, 2, 3] },
+    // Clicking a link while editing should place the cursor, not leave the page.
+    link: { openOnClick: false },
+    // It appends an empty paragraph after a final list. That counts as an edit,
+    // so only clicking into such a document would save it.
+    trailingNode: false,
+  }),
 ];

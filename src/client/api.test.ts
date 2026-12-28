@@ -1,0 +1,53 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getSession, getUsers } from "./api";
+
+const fetchMock = vi.fn<typeof fetch>();
+const assign = vi.fn();
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(window.location, "assign").mockImplementation(assign);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetAllMocks();
+});
+
+const alice = {
+  id: "00000000-0000-0000-0000-000000000001",
+  name: "Alice",
+  email: "alice@example.com",
+};
+
+describe("api", () => {
+  it("returns the parsed response", async () => {
+    fetchMock.mockResolvedValue(Response.json({ users: [alice] }));
+    await expect(getUsers()).resolves.toEqual([alice]);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("throws the server's code and message", async () => {
+    const error = { code: "forbidden", message: "You can only view this." };
+    fetchMock.mockResolvedValue(Response.json({ error }, { status: 403 }));
+    await expect(getUsers()).rejects.toMatchObject(error);
+  });
+
+  it("goes to the login page when the session is missing", async () => {
+    const error = { code: "unauthorized", message: "Sign in first." };
+    fetchMock.mockResolvedValue(Response.json({ error }, { status: 401 }));
+    await expect(getSession()).rejects.toMatchObject(error);
+    expect(assign).toHaveBeenCalledWith("/login");
+  });
+
+  it("handles a failure that is not JSON", async () => {
+    fetchMock.mockResolvedValue(new Response("Bad gateway", { status: 502 }));
+    await expect(getUsers()).rejects.toMatchObject({ code: "internal_error" });
+  });
+
+  it("handles an unreachable server", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(getUsers()).rejects.toMatchObject({ code: "network_error" });
+  });
+});
