@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getDocument, renameDocument, saveContent } from "@/client/api";
 import { Autosave } from "@/client/autosave";
 import { useResource } from "@/client/use-resource";
@@ -10,6 +16,7 @@ import { ShareButton } from "@/components/sharing/share-button";
 import { Badge } from "@/components/ui/badge";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { DocumentDetail } from "@/shared/contract";
+import { DownloadButton } from "./download-button";
 import { SaveProblem, SaveStatusLabel } from "./save-status";
 import { TitleField } from "./title-field";
 
@@ -88,17 +95,31 @@ function LoadedDocument({
     };
   }, [autosave]);
 
+  // The file is named after the title, so a rename has to arrive first.
+  const renaming = useRef<Promise<unknown>>(undefined);
+
+  function rename(title: string) {
+    const request = renameDocument(id, title);
+    renaming.current = request.catch(() => {});
+    return request;
+  }
+
+  async function saveAll() {
+    await renaming.current;
+    return autosave.finish();
+  }
+
   const canEdit = initial.access !== "viewer";
   const halted = status.state === "conflict" || status.state === "stopped";
 
   return (
     <main className="flex-1">
-      <div className="flex items-center justify-between gap-6 bg-page px-5 pt-4 pb-2 sm:px-8">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-page px-5 pt-4 pb-2 sm:px-8">
+        <div className="min-w-0 flex-1 basis-60">
           <TitleField
             title={initial.title}
             editable={canEdit}
-            onRename={(title) => renameDocument(id, title)}
+            onRename={rename}
           />
           {initial.access !== "owner" && (
             <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted">
@@ -107,10 +128,13 @@ function LoadedDocument({
             </p>
           )}
         </div>
-        {canEdit && <SaveStatusLabel status={status} />}
-        {initial.access === "owner" && (
-          <ShareButton documentId={id} owner={initial.owner} />
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {canEdit && <SaveStatusLabel status={status} />}
+          <DownloadButton documentId={id} saveAll={saveAll} />
+          {initial.access === "owner" && (
+            <ShareButton documentId={id} owner={initial.owner} />
+          )}
+        </div>
       </div>
       <DocumentEditor
         content={initial.content}

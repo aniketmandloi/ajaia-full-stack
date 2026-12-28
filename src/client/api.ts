@@ -110,6 +110,17 @@ export async function getDocument(id: string) {
     .document;
 }
 
+/** The document as a Markdown file, named after its title. */
+export async function exportDocument(id: string) {
+  const response = await send(`/api/documents/${id}/export`);
+  const header = response.headers.get("Content-Disposition") ?? "";
+  const name = /filename\*=UTF-8''(\S+)/.exec(header)?.[1];
+  const blob = await response.blob();
+  return new File([blob], name ? decodeURIComponent(name) : "document.md", {
+    type: blob.type,
+  });
+}
+
 async function updateDocument(id: string, body: UpdateDocumentRequest) {
   const init = json("PATCH", body);
   return (await request(documentResponseSchema, `/api/documents/${id}`, init))

@@ -61,6 +61,20 @@ export class Autosave {
     else void this.run();
   }
 
+  /** Saves now and waits for it. Returns whether everything is saved. */
+  async finish() {
+    this.flush();
+    while (this.status.state === "saving") {
+      await new Promise<void>((resolve) => {
+        const stop = this.subscribe(() => {
+          stop();
+          resolve();
+        });
+      });
+    }
+    return !this.hasUnsavedChanges();
+  }
+
   private isHalted() {
     return this.status.state === "conflict" || this.status.state === "stopped";
   }
