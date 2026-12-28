@@ -25,7 +25,7 @@ I chose the scope and stack: Next.js with Neon, seeded users instead of sign-up,
 
 ## How it was verified
 
-- **Automated checks:** linting, type checking, 134 tests and a production build, on every pull request. The API tests run the real migrations and queries on an in-memory Postgres.
+- **Automated checks:** linting, type checking, 136 tests and a production build, on every pull request. The API tests run the real migrations and queries on an in-memory Postgres.
 - **Breaking the code on purpose:** overlapping saves, a missing rollback and a skipped version check were introduced temporarily, to confirm that the tests fail when they should.
 - **The whole flow:** the real screens were run against the real API handlers, covering editing, autosave, conflicts, both roles, removed access and all three file types.
 - **The live site:** create, rename, save, sharing and imports were exercised through the deployed API. The main screens were opened as each user, at desktop and phone width, with no browser errors.
