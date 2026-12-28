@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getSession, getUsers } from "./api";
+import { getSession, getUsers, importDocument } from "./api";
 
 const fetchMock = vi.fn<typeof fetch>();
 const assign = vi.fn();
@@ -26,6 +26,20 @@ describe("api", () => {
     fetchMock.mockResolvedValue(Response.json({ users: [alice] }));
     await expect(getUsers()).resolves.toEqual([alice]);
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("uploads an import as a multipart form", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
+    const file = new File(["text"], "notes.md");
+    await expect(importDocument(file)).rejects.toThrow();
+
+    const [path, init] = fetchMock.mock.lastCall!;
+    expect(path).toBe("/api/documents/import");
+    expect((init!.body as FormData).get("file")).toMatchObject({
+      name: "notes.md",
+    });
+    // The browser has to set it, because it includes the part boundary.
+    expect(init!.headers).toBeUndefined();
   });
 
   it("throws the server's code and message", async () => {

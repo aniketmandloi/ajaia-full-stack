@@ -3,6 +3,7 @@ import {
   documentListResponseSchema,
   documentResponseSchema,
   errorResponseSchema,
+  IMPORT_FILE_FIELD,
   sessionResponseSchema,
   shareResponseSchema,
   sharesResponseSchema,
@@ -93,6 +94,14 @@ export function listDocuments() {
 export async function createDocument(body: CreateDocumentRequest = {}) {
   const init = json("POST", body);
   return (await request(documentResponseSchema, "/api/documents", init))
+    .document;
+}
+
+export async function importDocument(file: File) {
+  const body = new FormData();
+  body.set(IMPORT_FILE_FIELD, file);
+  const init = { method: "POST", body };
+  return (await request(documentResponseSchema, "/api/documents/import", init))
     .document;
 }
 
