@@ -19,7 +19,7 @@ beforeEach(() => {
 
 async function renderEditor(editable = true, initial = content) {
   container = await render(
-    <DocumentEditor content={initial} editable={editable} onChange={onChange} />,
+    <DocumentEditor documentId="10" content={initial} editable={editable} onChange={onChange} />,
   );
 }
 

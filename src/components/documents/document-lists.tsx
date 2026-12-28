@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { listDocuments } from "@/client/api";
+import { setOpening } from "@/client/opening-document";
 import { useResource } from "@/client/use-resource";
 import { ROLE_LABELS } from "@/components/sharing/role-labels";
 import { Badge } from "@/components/ui/badge";
 import { personColor } from "@/components/ui/person-mark";
 import { LoadError, Loading } from "@/components/ui/status";
-import type { DocumentSummary } from "@/shared/contract";
+import type { DocumentSummary, TiptapDoc } from "@/shared/contract";
 import { DocumentActions } from "./document-actions";
 import { formatRelativeTime } from "./format-relative-time";
 import { PageSheet } from "./page-sheet";
@@ -110,6 +111,7 @@ function Sheet({
   order: number;
 }) {
   const { id, title, owner, access, updatedAt } = document;
+  const [content, setContent] = useState<TiptapDoc>();
 
   return (
     <li
@@ -118,9 +120,10 @@ function Sheet({
     >
       <div className="relative transition duration-300 ease-out group-hover:-translate-y-1.5">
         <PageSheet
+          documentId={id}
           className="aspect-4/5 transition-shadow duration-300 ease-out group-hover:shadow-lifted"
         >
-          <SheetPreview documentId={id} />
+          <SheetPreview documentId={id} onLoad={setContent} />
         </PageSheet>
         {access !== "owner" && (
           <span
@@ -134,6 +137,7 @@ function Sheet({
       </div>
       <Link
         href={`/documents/${id}`}
+        onClick={() => content && setOpening(id, content)}
         // Stretched over the sheet, so that all of it can be clicked.
         className="mt-4 line-clamp-2 font-document text-lg leading-snug font-semibold after:absolute after:inset-0"
       >

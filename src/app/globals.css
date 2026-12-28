@@ -128,11 +128,59 @@ body {
   }
 }
 
+/* Moving between pages */
+
+::view-transition {
+  /* Clicks reach the page instead of its snapshot. */
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: fade-out 180ms ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: fade-in 360ms ease-out 140ms both;
+}
+
+/*
+ * The sheet that opens is shown as it will be, starting at the size it had in
+ * the list. Its width leads, and the clip hides what is below the bottom edge.
+ */
+::view-transition-group(.sheet) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-settle);
+  clip-path: inset(-3rem -3rem 0 -3rem);
+}
+
+::view-transition-old(.sheet) {
+  display: none;
+}
+
+::view-transition-new(.sheet) {
+  animation: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after,
-  ::backdrop {
+  ::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;

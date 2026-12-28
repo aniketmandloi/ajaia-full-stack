@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getDocument } from "@/client/api";
+import type { TiptapDoc } from "@/shared/contract";
 
 /**
  * The top of a document in miniature. Its sizes are fractions of the sheet's
@@ -9,8 +10,10 @@ import { getDocument } from "@/client/api";
  */
 export function SheetPreview({
   documentId,
+  onLoad,
 }: {
   documentId: string;
+  onLoad: (content: TiptapDoc) => void;
 }) {
   const page = useRef<HTMLDivElement>(null);
 
@@ -25,6 +28,7 @@ export function SheetPreview({
         ]);
         if (!active) return;
         element.replaceChildren(renderContent(content));
+        onLoad(content);
       } catch {
         // The sheet stays blank. Opening the document explains what is wrong.
       }
@@ -42,7 +46,7 @@ export function SheetPreview({
       active = false;
       observer.disconnect();
     };
-  }, [documentId]);
+  }, [documentId, onLoad]);
 
   return (
     <div className="@container size-full overflow-hidden" aria-hidden inert>

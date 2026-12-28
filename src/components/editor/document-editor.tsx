@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { FULL_PAGE, PageSheet } from "@/components/documents/page-sheet";
 import type { TiptapDoc } from "@/shared/contract";
 import { editorExtensions } from "@/shared/editor-extensions";
+import { StaticContent } from "./static-content";
 import { Toolbar } from "./toolbar";
 
 const extensions = [
@@ -14,6 +15,7 @@ const extensions = [
 ];
 
 type DocumentEditorProps = {
+  documentId: string;
   /** Read once, on mount. Change the `key` to load different content. */
   content: TiptapDoc;
   editable: boolean;
@@ -21,6 +23,7 @@ type DocumentEditorProps = {
 };
 
 export function DocumentEditor({
+  documentId,
   content,
   editable,
   onChange,
@@ -51,8 +54,12 @@ export function DocumentEditor({
       <div className="sticky top-3 z-10 mx-auto min-h-11 w-fit">
         {editable && editor && <Toolbar editor={editor} />}
       </div>
-      <PageSheet className={FULL_PAGE}>
-        <EditorContent editor={editor} />
+      <PageSheet documentId={documentId} className={FULL_PAGE}>
+        {editor ? (
+          <EditorContent editor={editor} />
+        ) : (
+          <StaticContent content={content} />
+        )}
       </PageSheet>
     </div>
   );

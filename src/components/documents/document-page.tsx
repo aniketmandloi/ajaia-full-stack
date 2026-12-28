@@ -10,8 +10,10 @@ import {
 } from "react";
 import { getDocument, renameDocument, saveContent } from "@/client/api";
 import { Autosave } from "@/client/autosave";
+import { clearOpening, getOpening } from "@/client/opening-document";
 import { useResource } from "@/client/use-resource";
 import { DocumentEditor } from "@/components/editor/document-editor";
+import { StaticContent } from "@/components/editor/static-content";
 import { ShareButton } from "@/components/sharing/share-button";
 import { Badge } from "@/components/ui/badge";
 import { PersonMark } from "@/components/ui/person-mark";
@@ -23,7 +25,8 @@ import { SaveProblem, SaveStatusLabel } from "./save-status";
 import { TitleField } from "./title-field";
 
 export function DocumentPage({ id }: { id: string }) {
-  const load = useCallback(() => getDocument(id), [id]);
+  const [preview] = useState(() => getOpening(id));
+  const load = useCallback(() => getDocument(id).finally(clearOpening), [id]);
   const { resource, retry } = useResource(load);
 
   if (resource.status === "ready") {
@@ -34,8 +37,12 @@ export function DocumentPage({ id }: { id: string }) {
       <main className="px-3 sm:px-8">
         {/* Same places as in the loaded page, so that nothing jumps. */}
         <div className="h-34 sm:h-36" />
-        <PageSheet className={FULL_PAGE}>
-          <Loading label="Opening document." />
+        <PageSheet documentId={id} className={FULL_PAGE}>
+          {preview ? (
+            <StaticContent content={preview} />
+          ) : (
+            <Loading label="Opening document." />
+          )}
         </PageSheet>
       </main>
     );
@@ -160,6 +167,7 @@ function LoadedDocument({
         </div>
       </div>
       <DocumentEditor
+        documentId={id}
         content={initial.content}
         editable={canEdit && !halted}
         onChange={(content) => autosave.change(content)}

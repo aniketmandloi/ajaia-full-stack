@@ -1,15 +1,22 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 
-/** The sheet a document lies on, in the list and on the document page. */
+/**
+ * The sheet a document lies on. In the list and on the document page it carries
+ * the same name, so opening a document makes its sheet grow into the page.
+ */
 export function PageSheet({
+  documentId,
   className,
   children,
 }: {
+  documentId: string;
   className: string;
   children: ReactNode;
 }) {
   return (
-    <div className={`paper shadow-sheet ${className}`}>{children}</div>
+    <ViewTransition name={`sheet-${documentId}`} share="sheet" default="none">
+      <div className={`paper shadow-sheet ${className}`}>{children}</div>
+    </ViewTransition>
   );
 }
 

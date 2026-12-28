@@ -2,6 +2,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, getDocument, listDocuments } from "@/client/api";
+import { clearOpening, getOpening } from "@/client/opening-document";
 import { getButton, render } from "@/components/test-render";
 import type { DocumentSummary, TiptapDoc } from "@/shared/contract";
 import { DocumentLists } from "./document-lists";
@@ -71,7 +72,7 @@ describe("DocumentLists", () => {
     expect(section(container, "My documents")).toContain("No documents yet");
   });
 
-  it("shows what is on a sheet once it is in view", async () => {
+  it("shows what is on a sheet once it is in view, and hands it to the page", async () => {
     let scrollIntoView = () => {};
     vi.stubGlobal(
       "IntersectionObserver",
@@ -103,6 +104,11 @@ describe("DocumentLists", () => {
     await vi.waitFor(() =>
       expect(section(container, "My documents")).toContain("First goal"),
     );
+    const link = container.querySelector("li a")!;
+    link.addEventListener("click", (event) => event.preventDefault());
+    await act(async () => (link as HTMLElement).click());
+    expect(getOpening("10")).toEqual(content);
+    clearOpening();
     vi.unstubAllGlobals();
   });
 });

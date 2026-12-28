@@ -8,6 +8,7 @@ import {
   renameDocument,
   saveContent,
 } from "@/client/api";
+import { getOpening, setOpening } from "@/client/opening-document";
 import { getButton, render } from "@/components/test-render";
 import type { DocumentDetail } from "@/shared/contract";
 import { DocumentPage } from "./document-page";
@@ -75,6 +76,21 @@ afterEach(() => {
 });
 
 describe("DocumentPage", () => {
+  it("shows the preview while loading, and only until the server answers", async () => {
+    const loading = Promise.withResolvers<DocumentDetail>();
+    vi.mocked(getDocument).mockReturnValue(loading.promise);
+    setOpening("10", document.content);
+    await open();
+    expect(container.textContent).toBe("Hi");
+    expect(container.querySelector("button")).toBeNull();
+
+    await act(async () =>
+      loading.reject(new ApiError("not_found", "Not found.")),
+    );
+    expect(container.textContent).not.toContain("Hi");
+    expect(getOpening("10")).toBeUndefined();
+  });
+
   it("saves an edit with the version it was loaded with", async () => {
     await open();
     vi.useFakeTimers();
