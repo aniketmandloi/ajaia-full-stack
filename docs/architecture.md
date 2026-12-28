@@ -12,7 +12,7 @@ React + Tiptap  -- HTTP -->  src/app/api  -->  src/server  -->  Postgres
 | Path | Contents |
 |---|---|
 | `src/app`, `src/components`, `src/client` | Pages, interface, API client and autosave |
-| `src/app/api`, `src/server` | Route handlers, access rules, import, database |
+| `src/app/api`, `src/server` | Route handlers, access rules, import, export, database |
 | `src/shared` | Zod schemas for every request and response, limits, error codes, and the editor extensions |
 
 The interface uses the server only through the HTTP API. Both sides compile against `src/shared`, so a change to the contract shows up as a type error on whichever side has not followed.
@@ -27,7 +27,7 @@ Content is stored as JSON because it is the editor's own format, so formatting s
 
 ## Access
 
-| | View | Edit and rename | Share |
+| | View and download | Edit and rename | Share |
 |---|---|---|---|
 | Owner | yes | yes | yes |
 | Editor | yes | yes | no |
@@ -53,13 +53,19 @@ If someone else saved first, the server answers with a conflict. The editor then
 
 HTML is the common step because Tiptap parses it against the editor schema, which drops anything the editor does not support, including scripts. The original file is not stored. The 2 MB file limit and the 4 MB content limit stay below Vercel's 4.5 MB request limit.
 
+## Export
+
+**Download as Markdown** saves pending edits first, so the file matches the screen, and downloads nothing if that fails. Headings, lists, bold, italic and underline survive an export followed by an import. Markdown has no way to hold some details, such as blank paragraphs, so those are lost.
+
 ## Priorities
 
 The aim was one complete flow that can be trusted: write, save, import, share. Most of the depth went into three things.
 
 - **Not losing work:** conflict detection, retry after a failed save, and saving when leaving the page.
-- **Access rules on the server**, with view and edit roles as the one stretch feature.
+- **Access rules on the server**, with separate view and edit roles.
 - **Clear states:** loading, empty, failed, conflict and lost access each have their own message.
+
+Two small extras were added once this worked: the two sharing roles and the Markdown download.
 
 ## Deliberately left out
 
