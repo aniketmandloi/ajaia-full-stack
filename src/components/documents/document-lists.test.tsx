@@ -1,17 +1,15 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, createDocument, listDocuments } from "@/client/api";
+import { ApiError, listDocuments } from "@/client/api";
 import { getButton, render } from "@/components/test-render";
-import type { DocumentDetail, DocumentSummary } from "@/shared/contract";
+import type { DocumentSummary } from "@/shared/contract";
 import { DocumentLists } from "./document-lists";
 
-const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/client/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/client/api")>()),
   listDocuments: vi.fn(),
-  createDocument: vi.fn(),
 }));
 
 const alice = { id: "1", name: "Alice", email: "alice@example.com" };
@@ -70,29 +68,5 @@ describe("DocumentLists", () => {
 
     await act(async () => getButton(container, "Try again").click());
     expect(section(container, "My documents")).toContain("No documents yet");
-  });
-
-  it("creates one document on a double click and opens it", async () => {
-    vi.mocked(createDocument).mockResolvedValue({ id: "20" } as DocumentDetail);
-    const container = await render(<DocumentLists />);
-    const button = getButton(container, "New document");
-    await act(async () => {
-      button.click();
-      button.click();
-    });
-
-    expect(createDocument).toHaveBeenCalledOnce();
-    expect(push).toHaveBeenCalledExactlyOnceWith("/documents/20");
-  });
-
-  it("allows another try when creating fails", async () => {
-    vi.mocked(createDocument).mockRejectedValueOnce(
-      new ApiError("network_error", "Could not reach the server."),
-    );
-    const container = await render(<DocumentLists />);
-    await act(async () => getButton(container, "New document").click());
-
-    expect(container.textContent).toContain("Could not reach the server.");
-    expect(getButton(container, "New document").disabled).toBe(false);
   });
 });

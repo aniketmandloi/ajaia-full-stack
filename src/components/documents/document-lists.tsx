@@ -8,15 +8,15 @@ import { ROLE_LABELS } from "@/components/sharing/role-labels";
 import { Badge } from "@/components/ui/badge";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { DocumentSummary } from "@/shared/contract";
+import { DocumentActions } from "./document-actions";
 import { formatRelativeTime } from "./format-relative-time";
-import { NewDocumentButton } from "./new-document-button";
 
 export function DocumentLists() {
   const { resource, retry } = useResource(listDocuments);
 
   return (
     <div className="space-y-12">
-      <Section title="My documents" action={<NewDocumentButton />}>
+      <Section title="My documents" action={<DocumentActions />}>
         {resource.status === "loading" && <Loading label="Loading documents." />}
         {resource.status === "error" && (
           <LoadError message={resource.message} onRetry={retry} />
@@ -24,7 +24,7 @@ export function DocumentLists() {
         {resource.status === "ready" && (
           <DocumentList
             documents={resource.data.owned}
-            empty="No documents yet. Create one to start writing."
+            empty="No documents yet. Create one to start writing, or import a file."
           />
         )}
       </Section>
