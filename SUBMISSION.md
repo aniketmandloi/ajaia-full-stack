@@ -1,6 +1,7 @@
 # Submission
 
 **Live product:** https://ajaia-full-stack.vercel.app
+**Walkthrough video:** https://www.loom.com/share/15dec1c8aac445e58fe1937ff68278f7
 **Source:** https://github.com/aniketmandloi/ajaia-full-stack
 
 ## Test accounts
