@@ -4,10 +4,13 @@ import {
   documentResponseSchema,
   errorResponseSchema,
   sessionResponseSchema,
+  shareResponseSchema,
+  sharesResponseSchema,
   usersResponseSchema,
   type CreateDocumentRequest,
   type CreateSessionRequest,
   type ErrorCode,
+  type PutShareRequest,
   type TiptapDoc,
   type UpdateDocumentRequest,
 } from "@/shared/contract";
@@ -111,4 +114,23 @@ export function renameDocument(id: string, title: string) {
 /** `version` is the one the content was based on. */
 export function saveContent(id: string, content: TiptapDoc, version: number) {
   return updateDocument(id, { content, version });
+}
+
+export async function getShares(id: string) {
+  return (await request(sharesResponseSchema, `/api/documents/${id}/shares`))
+    .shares;
+}
+
+/** Grants access, or changes the role of someone who already has it. */
+export async function putShare(
+  id: string,
+  userId: string,
+  body: PutShareRequest,
+) {
+  const path = `/api/documents/${id}/shares/${userId}`;
+  return (await request(shareResponseSchema, path, json("PUT", body))).share;
+}
+
+export async function removeShare(id: string, userId: string) {
+  await send(`/api/documents/${id}/shares/${userId}`, { method: "DELETE" });
 }

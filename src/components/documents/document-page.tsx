@@ -6,6 +6,8 @@ import { getDocument, renameDocument, saveContent } from "@/client/api";
 import { Autosave } from "@/client/autosave";
 import { useResource } from "@/client/use-resource";
 import { DocumentEditor } from "@/components/editor/document-editor";
+import { ShareButton } from "@/components/sharing/share-button";
+import { Badge } from "@/components/ui/badge";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { DocumentDetail } from "@/shared/contract";
 import { SaveProblem, SaveStatusLabel } from "./save-status";
@@ -98,8 +100,17 @@ function LoadedDocument({
             editable={canEdit}
             onRename={(title) => renameDocument(id, title)}
           />
+          {initial.access !== "owner" && (
+            <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted">
+              Shared by {initial.owner.name}
+              <Badge>{canEdit ? "Can edit" : "View only"}</Badge>
+            </p>
+          )}
         </div>
         {canEdit && <SaveStatusLabel status={status} />}
+        {initial.access === "owner" && (
+          <ShareButton documentId={id} owner={initial.owner} />
+        )}
       </div>
       <DocumentEditor
         content={initial.content}

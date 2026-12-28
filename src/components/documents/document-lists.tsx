@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { listDocuments } from "@/client/api";
 import { useResource } from "@/client/use-resource";
+import { ROLE_LABELS } from "@/components/sharing/role-labels";
+import { Badge } from "@/components/ui/badge";
 import { LoadError, Loading } from "@/components/ui/status";
 import type { DocumentSummary } from "@/shared/contract";
 import { formatRelativeTime } from "./format-relative-time";
@@ -91,9 +93,7 @@ function DocumentRow({ document }: { document: DocumentSummary }) {
         {document.access !== "owner" && (
           <>
             <span>Owned by {document.owner.name}</span>
-            <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-accent">
-              {document.access === "editor" ? "Can edit" : "Can view"}
-            </span>
+            <Badge>{ROLE_LABELS[document.access]}</Badge>
           </>
         )}
         <time dateTime={document.updatedAt}>

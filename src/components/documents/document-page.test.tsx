@@ -148,6 +148,36 @@ describe("DocumentPage", () => {
     await open();
     expect(container.querySelector("h1")?.textContent).toBe("Roadmap");
     expect(container.querySelector("input, select, button")).toBeNull();
+    expect(container.textContent).toContain("Shared by Alice");
+    expect(container.textContent).toContain("View only");
+  });
+
+  it("lets an editor edit but not share", async () => {
+    vi.mocked(getDocument).mockResolvedValue({ ...document, access: "editor" });
+    await open();
+    expect(getButton(container, "Bold").disabled).toBe(false);
+    expect(container.textContent).toContain("Shared by Alice");
+    expect(() => getButton(container, "Share")).toThrow();
+  });
+
+  it("lets the owner share", async () => {
+    await open();
+    expect(getButton(container, "Share")).toBeTruthy();
+    expect(container.textContent).not.toContain("Shared by");
+  });
+
+  it("stops editing when access is lost while the document is open", async () => {
+    vi.mocked(getDocument).mockResolvedValue({ ...document, access: "editor" });
+    vi.mocked(saveContent).mockRejectedValue(
+      new ApiError("forbidden", "You can only view this document."),
+    );
+    await open();
+    vi.useFakeTimers();
+    await click("Bulleted list");
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(container.textContent).toContain("You can only view this document.");
+    expect(container.querySelector(".document-content ul")).not.toBeNull();
+    expect(container.querySelector("select")).toBeNull();
   });
 
   it("explains a document that is missing or not shared", async () => {
