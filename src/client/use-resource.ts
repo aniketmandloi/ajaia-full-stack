@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { errorMessage } from "./api";
+import { ApiError, errorMessage } from "./api";
 
 type Resource<T> =
   | { status: "loading" }
   | { status: "ready"; data: T }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; code?: ApiError["code"] };
 
 /** Loads data on mount. `load` must keep the same identity between renders. */
 export function useResource<T>(load: () => Promise<T>) {
@@ -16,7 +16,12 @@ export function useResource<T>(load: () => Promise<T>) {
     load().then(
       (data) => active && setResource({ status: "ready", data }),
       (error) =>
-        active && setResource({ status: "error", message: errorMessage(error) }),
+        active &&
+        setResource({
+          status: "error",
+          message: errorMessage(error),
+          code: error instanceof ApiError ? error.code : undefined,
+        }),
     );
     return () => {
       active = false;

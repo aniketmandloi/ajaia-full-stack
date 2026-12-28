@@ -8,6 +8,8 @@ import {
   type CreateDocumentRequest,
   type CreateSessionRequest,
   type ErrorCode,
+  type TiptapDoc,
+  type UpdateDocumentRequest,
 } from "@/shared/contract";
 
 const UNEXPECTED_MESSAGE = "Something went wrong. Try again.";
@@ -89,4 +91,24 @@ export async function createDocument(body: CreateDocumentRequest = {}) {
   const init = json("POST", body);
   return (await request(documentResponseSchema, "/api/documents", init))
     .document;
+}
+
+export async function getDocument(id: string) {
+  return (await request(documentResponseSchema, `/api/documents/${id}`))
+    .document;
+}
+
+async function updateDocument(id: string, body: UpdateDocumentRequest) {
+  const init = json("PATCH", body);
+  return (await request(documentResponseSchema, `/api/documents/${id}`, init))
+    .document;
+}
+
+export function renameDocument(id: string, title: string) {
+  return updateDocument(id, { title });
+}
+
+/** `version` is the one the content was based on. */
+export function saveContent(id: string, content: TiptapDoc, version: number) {
+  return updateDocument(id, { content, version });
 }
